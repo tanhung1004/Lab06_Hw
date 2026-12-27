@@ -1,0 +1,39 @@
+import { v2 as cloudinary } from 'cloudinary';
+import { Router } from 'express';
+import { cloudinaryConfigured, env } from '../config.js';
+import { verifyFirebaseToken } from '../middleware/auth.js';
+import { z } from 'zod';
+
+export const mediaRouter = Router();
+export const SIGN_FOLDER = 'evidence-feed';
+export const SIGN_TTL_SECONDS = 3600;
+export const signInputSchema = z.object({
+  resourceType: z.enum(['image', 'video']).default('image'),
+  fileName: z.string().trim().min(1).max(255).optional()
+}).strict();
+
+export function createUploadSignature(timestamp: number, apiSecret: string) {
+  const paramsToSign = { folder: SIGN_FOLDER, timestamp };
+  return cloudinary.utils.api_sign_request(paramsToSign, apiSecret);
+}
+
+mediaRouter.post('/sign', verifyFirebaseToken, (req, res) => {
+  if (!cloudinaryConfigured) return res.status(503).json({ error: 'Cloudinary upload is not configured.' });
+  const parsed = signInputSchema.safeParse(req.body ?? {});
+  if (!parsed.success) return res.status(400).json({ error: 'Upload input is invalid.' });
+
+  const { resourceType } = parsed.data;
+  const timestamp = Math.floor(Date.now() / 1000);
+  const folder = SIGN_FOLDER;
+  const signature = createUploadSignature(timestamp, env.CLOUDINARY_API_SECRET!);
+
+  return res.json({
+    signature,
+    timestamp,
+    folder,
+    apiKey: env.CLOUDINARY_API_KEY,
+    cloudName: env.CLOUDINARY_CLOUD_NAME,
+    resourceType,
+    ttl: SIGN_TTL_SECONDS
+  });
+});

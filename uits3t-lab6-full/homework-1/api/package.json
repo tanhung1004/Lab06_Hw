@@ -1,1 +1,22 @@
-{"name":"@lab6/homework-1-api","private":true,"type":"module","scripts":{"dev":"tsx watch src/server.ts"}}
+{
+  "name": "@lab6/homework-1-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "node dist/server.js",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "cloudinary": "^2.7.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.0.0",
+    "express": "^5.1.0",
+    "firebase-admin": "^14.7.0",
+    "mongoose": "^8.0.0",
+    "pusher": "^5.2.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": { "tsx": "^4.0.0" }
+}

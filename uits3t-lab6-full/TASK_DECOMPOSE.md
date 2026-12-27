@@ -16,7 +16,7 @@
 - [x] Add the overview README, `.gitignore`, `.env.example`, `AGENTS.md`, and an `AI_FAILURE_AUDIT.md` template.
 - [x] Create skeleton folders for HW1–HW6 and Bonus A1–A4.
 - [x] Build starter interfaces for HW1 and HW3 and label their content as illustrative data.
-- [ ] Verify dependency installation, build, and typecheck for both web workspaces.
+- [x] Verify dependency installation, build, and typecheck for both web workspaces.
 - [ ] Review package scripts, lockfile, and CI configuration so every declared command can run.
 - [ ] Create the foundation commit containing the repository scaffold and task decomposition.
 - [ ] Push the foundation commit to the configured Git remote.
@@ -25,33 +25,34 @@
 
 ### Frontend — `homework-1/web`
 
-- [ ] Standardize React 19 `createRoot`, TypeScript strict mode, and linting; produce no console warnings.
-- [ ] Complete the Stories carousel with semantic controls, keyboard support, and ARIA states.
-- [ ] Add Zod schemas for all user inputs and post data received from the API.
-- [ ] Build a native `FormData` upload form with validation, upload progress, and error handling.
-- [ ] Add optimistic post insertion and rollback when a request fails.
-- [ ] Build feed cards with `<article key={post._id}>`, `<time>`, lazy-loaded images, alt text, and accessible button states.
-- [ ] Integrate Firebase modular SDK v10+ and Bearer tokens for mutation requests.
-- [ ] Integrate Pusher delta sync; deduplicate events and clean up subscriptions on unmount.
-- [ ] Make primary flows responsive and WCAG 2.2 AA accessible.
+- [x] Standardize React 19 `createRoot`, TypeScript strict mode, and linting; the browser check reports no page console warnings/errors.
+- [x] Complete the Stories carousel with semantic controls, keyboard support, and ARIA states.
+- [x] Add Zod schemas for user inputs, API payloads, and post data received from the API.
+- [x] Build a native `FormData` upload form with validation, upload progress, and error handling.
+- [x] Add optimistic post insertion and rollback when a request fails.
+- [x] Build feed cards with `<article key={post._id}>`, `<time>`, lazy-loaded images, alt text, and accessible button states.
+- [x] Integrate Firebase modular SDK v10+ and Bearer tokens for mutation requests.
+- [x] Integrate Pusher delta sync; deduplicate events and clean up subscriptions on unmount.
+- [x] Make primary flows responsive and pass automated WCAG 2.2 AA rules on the feed.
 
 ### Backend — `homework-1/api`
 
-- [ ] Set up an Express 5 app with async error handling, configuration validation, and a health endpoint.
-- [ ] Connect Mongoose 8; create a Post schema with `timestamps: true` and index `{ createdAt: -1 }`.
-- [ ] Add Firebase Bearer middleware; every unauthenticated mutation returns HTTP 401.
-- [ ] Create `POST /api/v2/media/sign` and a provider adapter for R2/S3 or Cloudinary.
-- [ ] Keep signed upload URLs short-lived; the Cloudinary contract uses folder `evidence-feed` and TTL 3600 seconds.
-- [ ] Create post routes, response schemas, and basic input limits.
-- [ ] Configure direct client-to-bucket upload instead of proxying file bytes through the server when supported by the provider.
-- [ ] Publish Pusher delta events after a post is successfully stored.
+- [x] Set up an Express 5 app with async error handling, configuration validation, and a health endpoint.
+- [x] Connect Mongoose 8; create a Post schema with `timestamps: true` and index `{ createdAt: -1 }`.
+- [x] Add Firebase Bearer middleware; every unauthenticated mutation returns HTTP 401.
+- [x] Create `POST /api/v2/media/sign` with a Cloudinary provider adapter.
+- [x] Keep signatures short-lived; use folder `evidence-feed` and TTL 3600 seconds.
+- [x] Create post routes, input schemas, response validation, and basic input limits.
+- [x] Upload media directly from the browser to Cloudinary with `FormData` instead of proxying file bytes through the API.
+- [x] Publish Pusher delta events after a post is successfully stored; keep a stored post successful if realtime delivery is temporarily unavailable.
 
 ### Verification and delivery
 
-- [ ] Add unit/API tests for authentication, validation, post creation, and the signer contract.
-- [ ] Add E2E coverage for post creation, upload state, feed rendering, and basic accessibility/keyboard use.
-- [ ] Update the HW4 contract/README if the implementation needs an adapter explanation.
-- [ ] Run relevant checks, update the audit if needed, and create a dedicated `feat(hw1): ...` commit.
+- [x] Add unit/API tests for unauthenticated mutation rejection, input validation, database-unavailable behavior, timestamps, and the feed index.
+- [ ] Verify an authenticated post creation and Cloudinary upload against configured Firebase, MongoDB, Cloudinary, and Pusher services.
+- [x] Add Playwright E2E coverage for post creation, upload configuration state, feed rendering, and story accessibility states.
+- [x] Update the HW4 contract/README with the Cloudinary adapter and canonical HW1 route relationship.
+- [x] Run relevant checks, update the audit, and create the dedicated `feat(hw1): ...` commit.
 
 ## 2. Homework 2 — Custom Web-Dev MCP Server & QA Agent
 

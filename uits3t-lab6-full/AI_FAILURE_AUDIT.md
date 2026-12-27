@@ -1,12 +1,19 @@
 # AI Failure Audit
 
-Nhật ký này chỉ ghi các lỗi đã thực sự phát hiện và kiểm chứng. Chưa có mục lỗi ở giai đoạn dựng khung.
+This log records AI-generated errors that were reproduced and corrected. Each item includes the prompt context, the faulty output, the cause, and the verified correction.
 
-## Mẫu ghi một lỗi
+## AI-001 — External font request caused browser console errors
 
-### Mã lỗi và ngày
+- **Date:** 2026-12-27
+- **Prompt:** Build the Homework 1 social feed interface and verify it in a browser.
+- **Incorrect AI code:** `homework-1/web/src/styles.css` imported DM Sans and Manrope from `fonts.googleapis.com`. In the restricted test browser, the request failed with `net::ERR_NETWORK_ACCESS_DENIED` and violated the no-console-error requirement.
+- **Root cause:** The generated UI depended on a third-party network resource without checking whether the runtime environment could reach it.
+- **Maintainer correction:** Removed the remote `@import` and kept the system sans-serif fallback. Playwright's console check and the WCAG audit now pass. Correction commit: `f2e39d3`.
 
-1. **Prompt:** Trích yêu cầu đã dẫn tới đầu ra sai.
-2. **Code AI sai:** Đoạn mã hoặc đường dẫn và commit chứa lỗi.
-3. **Nguyên nhân gốc rễ:** Vì sao mã sai so với đề hoặc thực tế chạy.
-4. **Bản sửa thủ công:** Cách sửa, commit hash và lệnh test cùng kết quả.
+## AI-002 — Unscoped E2E assertion matched multiple draft labels
+
+- **Date:** 2026-12-27
+- **Prompt:** Add a Playwright flow check for creating a local draft.
+- **Incorrect AI code:** The test queried `page.getByText('Bản nháp cục bộ')`, which matched the status badge, the card category, and the sidebar status at once.
+- **Root cause:** The assertion did not scope the expected category to the newly created post card.
+- **Maintainer correction:** Stored the matching article locator as `draftCard` and asserted its `.post-category` text. The full Playwright suite passes (3 tests). Correction commit: `f2e39d3`.
