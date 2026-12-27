@@ -1,6 +1,6 @@
 # UIT S3T Lab 6 — Full homework workspace
 
-Monorepo cho ba capstone, ba code contract tương ứng và bốn bài bonus nâng cao. Giai đoạn hiện tại là **khung dự án và giao diện mẫu**; dữ liệu trên hai giao diện là minh họa, chưa kết nối API hay dịch vụ ngoài.
+Monorepo cho ba capstone, ba code contract tương ứng và bốn bài bonus nâng cao. Homework 1–3 and Bonus A1–A2 have working implementations and automated checks. External cloud services are optional and stay disabled until configured.
 
 ## Quan hệ giữa các bài
 
@@ -24,7 +24,7 @@ npm.cmd run dev:1
 
 Mở `http://localhost:5173`. Ở terminal khác, chạy `npm.cmd run dev:3` và mở `http://localhost:5174`. Trên PowerShell máy này, dùng `npm.cmd` vì script `npm.ps1` bị chặn bởi execution policy.
 
-Sau khi cài dependencies, `npm.cmd run build` và `npm.cmd run typecheck` kiểm tra hai giao diện. API, MCP, xác thực, upload, đồng bộ thời gian thực, CI đầy đủ, Sentry và bonus sẽ được triển khai theo các giai đoạn tiếp theo. Workflow CI hiện ghi lại chuỗi quality gates theo slide; sẽ được bật kiểm tra hoàn chỉnh khi cấu hình test và Playwright được thêm.
+Run `npm.cmd run dev:1:api` in another terminal for the HW1 API. Run `npm.cmd run dev:2` for the MCP server. Root scripts cover typecheck, lint, unit tests, Playwright E2E, and production builds.
 
 ## Ghi chú hợp đồng
 
@@ -43,5 +43,9 @@ HW2 MCP server: `npm.cmd run dev:2`. It works without an AI key for MCP scans an
 - `homework-1`: signed media social feed, Firebase bearer auth, Mongoose posts, Cloudinary direct uploads, and Pusher delta sync. Live cloud-service flows still need your free-tier credentials.
 - `homework-2`: three-tool MCP stdio server, WCAG 2.2 AA route audit, redacted secret scanner, and a 15-step Gemini agent with explicit patch approval. Static tools run without an AI key.
 - `homework-3`: Man Dan FC losing-streak and relegation dashboard. Its sample data is illustrative because no verified league feed is configured. Sentry is optional until a DSN is added.
+- `bonus-homework-1`: optimistic post creation, MongoDB idempotency, and IndexedDB retry queue.
+- `bonus-homework-2`: PostgreSQL Prisma identity/RBAC and immutable audit migration, MongoDB change-stream/Pusher bridge, and optional Redis media-sign rate limit.
+
+For A2, set `DATABASE_URL` before `npm.cmd run db:a2:generate` and `npm.cmd run db:a2:migrate`. MongoDB change streams require a replica-set connection and are enabled with `POSTS_CHANGE_STREAMS_ENABLED=true`. Redis rate limiting is enabled by setting `REDIS_URL`.
 
 Run checks from this directory with `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run test`, `npm.cmd run test:e2e`, and `npm.cmd run build`. `test:e2e` runs both the HW1 and HW3 Playwright configurations.

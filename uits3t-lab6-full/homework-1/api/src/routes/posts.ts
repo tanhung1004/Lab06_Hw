@@ -4,6 +4,7 @@ import { Post } from '../models/Post.js';
 import { publishPost } from '../lib/pusher.js';
 import { persistIdempotently } from '../lib/idempotency.js';
 import { verifyFirebaseToken } from '../middleware/auth.js';
+import { env } from '../config.js';
 
 export const postsRouter = Router();
 
@@ -32,10 +33,12 @@ postsRouter.post('/', verifyFirebaseToken, async (req, res) => {
   });
   const post = created.toObject();
   if (duplicate) return res.status(200).json({ post, duplicate: true });
-  try {
-    await publishPost(post);
-  } catch {
-    console.warn('Post saved, but its realtime notification could not be published.');
+  if (env.POSTS_CHANGE_STREAMS_ENABLED !== 'true') {
+    try {
+      await publishPost(post);
+    } catch {
+      console.warn('Post saved, but its realtime notification could not be published.');
+    }
   }
   return res.status(201).json({ post });
 });

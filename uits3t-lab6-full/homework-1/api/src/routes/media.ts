@@ -2,6 +2,7 @@ import { v2 as cloudinary } from 'cloudinary';
 import { Router } from 'express';
 import { cloudinaryConfigured, env } from '../config.js';
 import { verifyFirebaseToken } from '../middleware/auth.js';
+import { mediaSignRateLimit } from '../middleware/mediaRateLimit.js';
 import { z } from 'zod';
 
 export const mediaRouter = Router();
@@ -17,7 +18,7 @@ export function createUploadSignature(timestamp: number, apiSecret: string) {
   return cloudinary.utils.api_sign_request(paramsToSign, apiSecret);
 }
 
-mediaRouter.post('/sign', verifyFirebaseToken, (req, res) => {
+mediaRouter.post('/sign', verifyFirebaseToken, mediaSignRateLimit, (req, res) => {
   if (!cloudinaryConfigured) return res.status(503).json({ error: 'Cloudinary upload is not configured.' });
   const parsed = signInputSchema.safeParse(req.body ?? {});
   if (!parsed.success) return res.status(400).json({ error: 'Upload input is invalid.' });

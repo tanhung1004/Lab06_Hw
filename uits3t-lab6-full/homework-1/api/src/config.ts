@@ -5,6 +5,9 @@ const optionalNonEmpty = z.string().trim().transform(value => value || undefined
 const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(4001),
   MONGODB_URI: optionalNonEmpty,
+  DATABASE_URL: optionalNonEmpty,
+  REDIS_URL: optionalNonEmpty,
+  POSTS_CHANGE_STREAMS_ENABLED: z.enum(['true', 'false']).default('false'),
   FIREBASE_PROJECT_ID: optionalNonEmpty,
   FIREBASE_SERVICE_ACCOUNT_JSON: optionalNonEmpty,
   CLOUDINARY_CLOUD_NAME: optionalNonEmpty,

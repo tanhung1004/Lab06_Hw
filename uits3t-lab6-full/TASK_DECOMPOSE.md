@@ -102,15 +102,15 @@
 
 ## 5. Bonus A2 — Dual-Database Polyglot Bridge
 
-- [ ] Define data ownership and ID mapping between PostgreSQL and MongoDB.
-- [ ] Create a PostgreSQL Prisma schema for `users`, `roles`, and `user_roles` with foreign keys and indexes.
-- [ ] Create an append-only `audit_logs` table and composite index `(target_id, action_timestamp)`.
-- [ ] Keep MongoDB 8 for Posts/Reels/Streak feed and add required indexes/deduplication.
-- [ ] Create a Change Stream listener using `fullDocument` and publish changes to Pusher.
-- [ ] Handle resume tokens, reconnects, duplicate events, and graceful shutdown.
-- [ ] If Redis is enabled, use atomic `INCR`/`EXPIRE` to rate-limit `/api/v2/media/sign`.
-- [ ] Add integration tests for audit immutability, feed propagation, and rate limiting when enabled.
-- [ ] Document migration/runbook steps, update the audit if needed, and create a dedicated `feat(bonus-a2): ...` commit.
+- [x] Define data ownership and ID mapping between PostgreSQL and MongoDB.
+- [x] Create a PostgreSQL Prisma schema for `users`, `roles`, and `user_roles` with foreign keys and indexes.
+- [x] Create an append-only `audit_logs` table and composite index `(target_id, action_timestamp)`.
+- [x] Keep MongoDB for post feeds and preserve required indexes and idempotency.
+- [x] Create a Change Stream listener using `fullDocument` and publish changes to Pusher.
+- [x] Persist resume tokens, reconnect safely, suppress duplicate events, and shut down cleanly.
+- [x] If Redis is enabled, use atomic `INCR`/`EXPIRE` to rate-limit `/api/v2/media/sign`.
+- [x] Add tests for audit migration constraints, feed propagation, and rate limiting when enabled.
+- [x] Document migration/runbook steps and create a dedicated `feat(bonus-a2): ...` commit.
 
 ## 6. Bonus A3 — Streamable HTTP MCP PR Reviewer
 

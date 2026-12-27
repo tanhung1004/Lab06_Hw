@@ -13,6 +13,8 @@
     "dev:1:api": "npm run dev --workspace @lab6/homework-1-api",
     "dev:2": "npm run dev --workspace @lab6/homework-2",
     "dev:3": "npm run dev --workspace @lab6/homework-3-web",
+    "db:a2:generate": "prisma generate --schema bonus-homework-2/prisma/schema.prisma",
+    "db:a2:migrate": "prisma migrate deploy --schema bonus-homework-2/prisma/schema.prisma",
     "build": "npm run build --workspace @lab6/homework-1-web && npm run build --workspace @lab6/homework-1-api && npm run build --workspace @lab6/homework-2 && npm run build --workspace @lab6/homework-3-web",
     "typecheck": "npm run typecheck --workspace @lab6/homework-1-web && npm run typecheck --workspace @lab6/homework-1-api && npm run typecheck --workspace @lab6/homework-2 && npm run typecheck --workspace @lab6/homework-3-web",
     "lint": "eslint homework-1/web/src homework-1/web/tests homework-1/api/src homework-1/api/tests homework-2/src homework-2/tests homework-3/web/src homework-3/tests",

@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@prisma/client": "^6.19.0",
     "cloudinary": "^2.7.0",
     "cors": "^2.8.5",
     "dotenv": "^16.0.0",
@@ -16,7 +17,11 @@
     "firebase-admin": "^14.7.0",
     "mongoose": "^8.0.0",
     "pusher": "^5.2.0",
+    "redis": "^5.10.0",
     "zod": "^4.0.0"
   },
-  "devDependencies": { "tsx": "^4.0.0" }
+  "devDependencies": {
+    "prisma": "^6.19.0",
+    "tsx": "^4.0.0"
+  }
 }
