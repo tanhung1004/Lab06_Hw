@@ -1,23 +1,27 @@
-import 'dotenv/config';
-import mongoose from 'mongoose';
-import { app } from './app.js';
-import { env } from './config.js';
+import dotenv from 'dotenv';
+import { resolve } from 'node:path';
+
+// All workspaces load the same local environment file from the monorepo root.
+dotenv.config({ path: resolve(process.cwd(), '../../.env') });
+
+const [{ default: mongoose }, { app }, { env }] = await Promise.all([
+  import('mongoose'),
+  import('./app.js'),
+  import('./config.js')
+]);
 
 if (env.MONGODB_URI) {
   await mongoose.connect(env.MONGODB_URI);
-  console.info('MongoDB connected.');
-} else {
-  console.warn('MONGODB_URI is not set; post routes will report the database as unavailable.');
 }
 
-const server = app.listen(env.PORT, '127.0.0.1', () => {
-  console.info(`Homework 1 API listening on http://127.0.0.1:${env.PORT}`);
+const server = app.listen(env.PORT, () => {
+  console.info(`HW1 API listening on http://localhost:${env.PORT}`);
 });
 
-async function shutdown() {
+const shutdown = async () => {
   server.close();
   await mongoose.disconnect();
-  process.exit(0);
-}
-process.on('SIGINT', () => { void shutdown(); });
-process.on('SIGTERM', () => { void shutdown(); });
+};
+
+process.on('SIGINT', () => void shutdown());
+process.on('SIGTERM', () => void shutdown());

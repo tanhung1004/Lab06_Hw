@@ -31,3 +31,9 @@ Sau khi cài dependencies, `npm.cmd run build` và `npm.cmd run typecheck` kiể
 - HW1 yêu cầu route công khai `POST /api/v2/media/sign`; ví dụ HW4 minh họa `/sign-cloudinary`. Khi triển khai, route công khai của HW1 là chuẩn, còn signer Cloudinary là một adapter bên trong.
 - Các đoạn code trong slide là blueprint cần đối chiếu với phiên bản SDK thực tế trước khi dùng.
 - Không đưa khóa thật vào repo. Dùng `.env` cục bộ dựa trên `.env.example`.
+
+## Shared local environment
+
+Copy the root `.env.example` to a single `.env` in this monorepo. The HW1 API and HW2 agent load that file from their workspace directories, and HW1 Vite reads only `VITE_`-prefixed values from it. Keep private keys in server-only variables. Deployed frontend and backend services need their own environment settings in the deployment platform.
+
+HW2 MCP server: `npm.cmd run dev:2`. It works without an AI key for MCP scans and route audits. Set `GEMINI_API_KEY` in the root `.env` only when using the Gemini QA agent. Install Chromium with `npx playwright install chromium` before running route audits.
