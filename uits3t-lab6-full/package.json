@@ -6,18 +6,20 @@
     "homework-1/web",
     "homework-1/api",
     "homework-2",
-    "homework-3/web"
+    "homework-3/web",
+    "bonus-homework-3"
   ],
   "scripts": {
     "dev:1": "npm run dev --workspace @lab6/homework-1-web",
     "dev:1:api": "npm run dev --workspace @lab6/homework-1-api",
     "dev:2": "npm run dev --workspace @lab6/homework-2",
     "dev:3": "npm run dev --workspace @lab6/homework-3-web",
+    "dev:a3": "npm run dev --workspace @lab6/bonus-homework-3",
     "db:a2:generate": "prisma generate --schema bonus-homework-2/prisma/schema.prisma",
     "db:a2:migrate": "prisma migrate deploy --schema bonus-homework-2/prisma/schema.prisma",
-    "build": "npm run build --workspace @lab6/homework-1-web && npm run build --workspace @lab6/homework-1-api && npm run build --workspace @lab6/homework-2 && npm run build --workspace @lab6/homework-3-web",
-    "typecheck": "npm run typecheck --workspace @lab6/homework-1-web && npm run typecheck --workspace @lab6/homework-1-api && npm run typecheck --workspace @lab6/homework-2 && npm run typecheck --workspace @lab6/homework-3-web",
-    "lint": "eslint homework-1/web/src homework-1/web/tests homework-1/api/src homework-1/api/tests homework-2/src homework-2/tests homework-3/web/src homework-3/tests",
+    "build": "npm run build --workspace @lab6/homework-1-web && npm run build --workspace @lab6/homework-1-api && npm run build --workspace @lab6/homework-2 && npm run build --workspace @lab6/homework-3-web && npm run build --workspace @lab6/bonus-homework-3",
+    "typecheck": "npm run typecheck --workspace @lab6/homework-1-web && npm run typecheck --workspace @lab6/homework-1-api && npm run typecheck --workspace @lab6/homework-2 && npm run typecheck --workspace @lab6/homework-3-web && npm run typecheck --workspace @lab6/bonus-homework-3",
+    "lint": "eslint homework-1/web/src homework-1/web/tests homework-1/api/src homework-1/api/tests homework-2/src homework-2/tests homework-3/web/src homework-3/tests bonus-homework-3/src bonus-homework-3/tests",
     "test": "vitest run",
     "test:e2e": "playwright test && playwright test --config=playwright.hw3.config.ts"
   },

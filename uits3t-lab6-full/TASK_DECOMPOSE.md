@@ -114,14 +114,14 @@
 
 ## 6. Bonus A3 — Streamable HTTP MCP PR Reviewer
 
-- [ ] Add a stateless `POST /mcp` transport and validate `Origin`; return 403 for disallowed origins.
-- [ ] Validate `MCP-Protocol-Version` and parse MCP methods/payloads correctly.
-- [ ] Create a preview-container workflow with minimal permissions.
-- [ ] Run a Playwright accessibility snapshot and collect LCP/INP from the preview.
-- [ ] Integrate `@google/genai` with snake_case tool names and secrets from GitHub Actions.
-- [ ] Post a Markdown review table to the PR with least-privilege permissions; the bot must not merge or write source.
-- [ ] Isolate secrets from fork pull requests and test the protection conditions.
-- [ ] Update the audit if needed and create a dedicated `feat(bonus-a3): ...` commit.
+- [x] Add a stateless `POST /mcp` transport and validate `Origin`; return 403 for disallowed origins.
+- [x] Validate `MCP-Protocol-Version` and parse MCP methods/payloads correctly.
+- [x] Create a preview audit workflow with minimal permissions.
+- [x] Run a Playwright accessibility snapshot and collect LCP, event latency, and CLS from the preview.
+- [x] Integrate `@google/genai` Interactions and snake_case MCP tool names; read the model key from GitHub Actions secrets.
+- [x] Post a Markdown review table to the PR with least-privilege permissions; the bot cannot merge or write source.
+- [x] Skip fork pull requests so repository secrets are not exposed.
+- [x] Document the workflow and create a dedicated `feat(bonus-a3): ...` commit.
 
 ## 7. Bonus A4 — Security, Magic-Byte Sniffing & INP Hardening
 

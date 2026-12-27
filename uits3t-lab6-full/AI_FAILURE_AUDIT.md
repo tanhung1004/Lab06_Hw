@@ -33,3 +33,19 @@ This log records AI-generated errors that were reproduced and corrected. Each it
 - **Incorrect AI code:** The initial config launched the Vite server through `npm run dev:3` as Playwright's `webServer`. Tests passed, but the command remained alive because the Windows npm child process was not fully closed.
 - **Root cause:** The generated test config delegated process startup to a nested npm script instead of using Vite's server lifecycle directly.
 - **Maintainer correction:** Start the Vite server in a Playwright global setup through the Vite API and return a teardown callback. The combined HW1/HW3 E2E command now exits successfully with all five tests passing.
+
+## AI-005 — Gemini Interactions output used a non-existent typed convenience field
+
+- **Date:** 2026-12-27
+- **Prompt:** Implement the Bonus A3 read-only PR reviewer with the `@google/genai` Interactions API.
+- **Incorrect AI code:** Read `interaction.output_text` from the SDK response.
+- **Root cause:** The installed SDK type exposes generated content through `interaction.outputs`; the documentation convenience name was not part of the installed TypeScript response type.
+- **Maintainer correction:** Filter text blocks from `interaction.outputs` and join their `text` values. Workspace typecheck and build pass.
+
+## AI-006 — Browser event timing option exceeded the TypeScript DOM interface
+
+- **Date:** 2026-12-27
+- **Prompt:** Collect preview event latency alongside LCP and CLS for Bonus A3.
+- **Incorrect AI code:** Passed `durationThreshold` directly to `PerformanceObserver.observe()` using the installed `PerformanceObserverInit` type.
+- **Root cause:** The browser option is supported by Chromium but is absent from the project's TypeScript DOM declaration.
+- **Maintainer correction:** Use a narrow local intersection type for the Chromium-specific option and compute a bounded event-timing sample. Typecheck, lint, and build pass.
