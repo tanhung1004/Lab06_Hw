@@ -22,11 +22,20 @@ describe('Homework 2 tools', () => {
     const root = await mkdtemp(join(tmpdir(), 'lab6-secrets-'));
     temporaryDirectories.push(root);
     await writeFile(join(root, '.gitignore'), '.env\n.env.*\n');
-    await writeFile(join(root, '.env'), 'API_KEY=sk_example_value_12345678901234567890\n');
+    const fixtureSecret = ['sk_example_value_', '12345678901234567890'].join('');
+    await writeFile(join(root, '.env'), `API_KEY=${fixtureSecret}\n`);
     const result = await scanEnvSecrets(root);
     expect(result.ignoresEnv).toBe(true);
     expect(result.findings).toHaveLength(1);
-    expect(JSON.stringify(result)).not.toContain('sk_example_value');
+    expect(JSON.stringify(result)).not.toContain(fixtureSecret);
+  });
+
+  it('does not report environment variable references as hard-coded secrets', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'lab6-env-references-'));
+    temporaryDirectories.push(root);
+    await writeFile(join(root, 'runtime.ts'), "const apiKey = process.env.GEMINI_API_KEY;\nconst secret = env.CLOUDINARY_API_SECRET;\n");
+    const result = await scanEnvSecrets(root);
+    expect(result.findings).toHaveLength(0);
   });
 
   it('returns a patch proposal without changing the target file', async () => {

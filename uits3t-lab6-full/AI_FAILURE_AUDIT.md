@@ -49,3 +49,11 @@ This log records AI-generated errors that were reproduced and corrected. Each it
 - **Incorrect AI code:** Passed `durationThreshold` directly to `PerformanceObserver.observe()` using the installed `PerformanceObserverInit` type.
 - **Root cause:** The browser option is supported by Chromium but is absent from the project's TypeScript DOM declaration.
 - **Maintainer correction:** Use a narrow local intersection type for the Chromium-specific option and compute a bounded event-timing sample. Typecheck, lint, and build pass.
+
+## AI-007 — Secret scanner treated environment references as embedded credentials
+
+- **Date:** 2026-12-27
+- **Prompt:** Run the repository secret scan before final delivery.
+- **Incorrect AI code:** The cloud-credential regex matched source expressions such as `process.env.GEMINI_API_KEY` and `env.CLOUDINARY_API_SECRET` as if their variable names were secret values.
+- **Root cause:** The generated pattern accepted long identifier expressions instead of requiring a literal assignment value and excluding environment references.
+- **Maintainer correction:** Limit the pattern to quoted or bare literal values and exclude `process.env`, `import.meta.env`, and `env.` references. Add a regression test. The scan now checks 120 files, confirms `.env` is ignored, and reports zero findings.

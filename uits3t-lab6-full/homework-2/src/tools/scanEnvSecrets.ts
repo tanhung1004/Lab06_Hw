@@ -9,7 +9,7 @@ export const scanEnvSecretsInput = z.object({
 
 const SECRET_PATTERNS = [
   { name: 'Private key block', pattern: /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/g },
-  { name: 'Cloud credential assignment', pattern: /(?:api[_-]?key|secret|token|password)\s*[:=]\s*["']?[A-Za-z0-9_./+=-]{20,}/gi },
+  { name: 'Cloud credential assignment', pattern: /(?:api[_-]?key|secret|token|password)\s*[:=]\s*(?:"[^"\r\n]{20,}"|'[^'\r\n]{20,}'|(?!process\.env|import\.meta\.env|env\.)[A-Za-z0-9_./+=-]{20,})/gi },
   { name: 'Firebase service account private key', pattern: /"private_key"\s*:\s*"-----BEGIN/g },
   { name: 'Common provider token', pattern: /\b(?:ghp_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9_-]{20,})\b/g }
 ];
