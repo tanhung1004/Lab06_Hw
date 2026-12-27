@@ -56,17 +56,17 @@
 
 ## 2. Homework 2 — Custom Web-Dev MCP Server & QA Agent
 
-- [ ] Select and pin a compatible MCP SDK version; define typed Zod input schemas.
-- [ ] Set up the MCP server entry point and transport; write stdio diagnostics to stderr only.
-- [ ] Implement `scan_env_secrets`: read-only scanning of source/config/`.env` files for suspected exposed secrets and missing `.env` ignores.
-- [ ] Implement `audit_wcag_route`: open a route with Playwright, capture its accessibility tree, and return both `content` and `structuredContent`.
-- [ ] Set `readOnlyHint: true` for both read-only tools.
-- [ ] Implement `propose_a11y_patch`: produce a unified diff and never apply it without approval.
-- [ ] Configure `toolApproval: { propose_a11y_patch: 'user-approval' }` and verify execution is blocked without approval.
-- [ ] Configure the ToolLoopAgent with `stopWhen: isStepCount(15)`.
-- [ ] Add AGENTS governance instructions covering scope, tool permissions, and patch review.
-- [ ] Add unit/integration tests for schemas, permissions, approval gates, output, and loop limits.
-- [ ] Sync the HW5 contract, update the audit if needed, and create a dedicated `feat(hw2): ...` commit.
+- [x] Select and pin a compatible MCP SDK version; define typed Zod input schemas.
+- [x] Set up the MCP server entry point and stdio transport; keep diagnostics off stdout.
+- [x] Implement `scan_env_secrets`: read-only source/config/`.env` scan that redacts values and reports `.env` ignore coverage.
+- [x] Implement `audit_wcag_route`: open a route with Playwright, capture its accessibility tree, run axe WCAG 2.2 AA checks, and return both `content` and `structuredContent`.
+- [x] Set `readOnlyHint: true` for both read-only tools.
+- [x] Implement `propose_a11y_patch`: produce a unified diff and never write or apply it.
+- [x] Configure `toolApproval: { propose_a11y_patch: 'user-approval' }` and verify the tool pauses without approval.
+- [x] Configure the ToolLoopAgent with `stopWhen: isStepCount(15)`.
+- [x] Add AGENTS governance instructions covering scope, tool permissions, and patch review.
+- [x] Add unit/integration tests for secret redaction, path boundaries, accessibility output, tool permissions, approval gates, and loop limits.
+- [x] Sync the HW5 contract and create a dedicated `feat(hw2): ...` commit.
 
 ## 3. Homework 3 — Man Dan FC Tracker, CI/CD & Observability
 
