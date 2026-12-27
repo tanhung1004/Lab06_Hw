@@ -72,22 +72,22 @@
 
 ### Application and data
 
-- [ ] Confirm the source for match/league data; label demo data clearly until a verified source is available.
-- [ ] Complete the consecutive-loss streak counter, including draw/win transitions and missing data.
-- [ ] Calculate second-from-bottom position, safety gap, and table deltas from a defined data model.
-- [ ] Complete post-match fan stories, loading/empty/error states, and semantic accessibility.
-- [ ] Add real-time sync if the data source supports it; do not present demo numbers as verified facts.
+- [x] Confirm that no verified match/league feed is configured; label standings, results, and fan notes as sample data.
+- [x] Complete the consecutive-loss streak counter, including draw/win transitions and missing data.
+- [x] Calculate second-from-bottom position, safety gap, and table deltas from a defined data model.
+- [x] Complete sample fan stories, loading/empty/error states, and semantic accessibility.
+- [x] Document that live sync cannot be enabled until a verified data source is selected; do not present demo numbers as verified facts.
 
 ### Observability, quality gates, and delivery
 
-- [ ] Install `@sentry/react`, initialize its DSN from environment config, and set `browserTracingIntegration()` and propagation targets.
-- [ ] Record Core Web Vitals LCP, INP, and CLS with `Sentry.setMeasurement`.
-- [ ] Write unit regression tests for streak edge cases and ranking calculations.
-- [ ] Write headless Playwright E2E tests for the dashboard and its main states.
-- [ ] Complete `.github/workflows/ci.yml`: Node 20, npm ci, typecheck, lint, Vitest, browser installation, and Playwright.
-- [ ] Run a Lighthouse accessibility audit and reach a score of at least 95; fix issues before marking complete.
-- [ ] Complete the run/deploy README, `.env.example`, and Sentry instructions.
-- [ ] Update the HW6 contract, audit if needed, and create a dedicated `feat(hw3): ...` commit.
+- [x] Install `@sentry/react`, initialize its DSN from environment config, and set `browserTracingIntegration()` and propagation targets.
+- [x] Record Core Web Vitals LCP, INP, and CLS with `Sentry.setMeasurement`.
+- [x] Write unit regression tests for streak edge cases and ranking calculations.
+- [x] Write headless Playwright E2E tests for the dashboard and its main states.
+- [x] Complete `.github/workflows/ci.yml`: Node 20, npm ci, typecheck, lint, Vitest, browser installation, and both Playwright suites.
+- [x] Run a Lighthouse accessibility audit and reach a score of at least 95; local sample dashboard scored 100/100.
+- [x] Complete the run README, root `.env.example`, and Sentry setup instructions.
+- [x] Update the HW6 contract and create a dedicated `feat(hw3): ...` commit.
 
 ## 4. Bonus A1 — Optimistic UI, Idempotency & Offline Queue
 

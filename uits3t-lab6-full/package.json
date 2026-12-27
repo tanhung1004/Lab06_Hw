@@ -15,9 +15,9 @@
     "dev:3": "npm run dev --workspace @lab6/homework-3-web",
     "build": "npm run build --workspace @lab6/homework-1-web && npm run build --workspace @lab6/homework-1-api && npm run build --workspace @lab6/homework-2 && npm run build --workspace @lab6/homework-3-web",
     "typecheck": "npm run typecheck --workspace @lab6/homework-1-web && npm run typecheck --workspace @lab6/homework-1-api && npm run typecheck --workspace @lab6/homework-2 && npm run typecheck --workspace @lab6/homework-3-web",
-    "lint": "eslint homework-1/web/src homework-1/web/tests/e2e homework-1/api/src homework-1/api/tests homework-2/src homework-2/tests homework-3/web/src",
+    "lint": "eslint homework-1/web/src homework-1/web/tests/e2e homework-1/api/src homework-1/api/tests homework-2/src homework-2/tests homework-3/web/src homework-3/tests",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test && playwright test --config=playwright.hw3.config.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

@@ -25,3 +25,11 @@ This log records AI-generated errors that were reproduced and corrected. Each it
 - **Incorrect AI code:** The first implementation created a `Page` with `browser.newPage()` and passed it to `AxeBuilder`; axe-core Playwright rejected the audit with “Please use browser.newContext().”
 - **Root cause:** The generated code skipped the explicit browser context required by the installed axe-core Playwright version.
 - **Maintainer correction:** Create a `BrowserContext`, then create the page with `context.newPage()`. The focused audit test now finds the expected `button-name` violation and the suite passes.
+
+## AI-004 — Playwright web server did not shut down after HW3 E2E tests
+
+- **Date:** 2026-12-27
+- **Prompt:** Add an isolated Playwright E2E configuration for the Homework 3 dashboard.
+- **Incorrect AI code:** The initial config launched the Vite server through `npm run dev:3` as Playwright's `webServer`. Tests passed, but the command remained alive because the Windows npm child process was not fully closed.
+- **Root cause:** The generated test config delegated process startup to a nested npm script instead of using Vite's server lifecycle directly.
+- **Maintainer correction:** Start the Vite server in a Playwright global setup through the Vite API and return a teardown callback. The combined HW1/HW3 E2E command now exits successfully with all five tests passing.

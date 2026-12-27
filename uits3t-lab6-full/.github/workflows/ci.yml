@@ -15,3 +15,4 @@ jobs:
       - run: npm run test --if-present
       - run: npx playwright install --with-deps
       - run: npx playwright test
+      - run: npx playwright test --config=playwright.hw3.config.ts

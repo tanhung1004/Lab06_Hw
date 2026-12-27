@@ -1,5 +1,11 @@
-import { StrictMode } from 'react';
+﻿import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { initializeObservability, trackCoreWebVitals } from './lib/observability';
 import './styles.css';
-const root=document.getElementById('root');if(!root)throw new Error('Missing #root');createRoot(root).render(<StrictMode><App/></StrictMode>);
+
+initializeObservability();
+trackCoreWebVitals();
+const root = document.getElementById('root');
+if (!root) throw new Error('Missing #root');
+createRoot(root).render(<StrictMode><App /></StrictMode>);

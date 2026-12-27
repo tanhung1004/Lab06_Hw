@@ -37,3 +37,11 @@ Sau khi cài dependencies, `npm.cmd run build` và `npm.cmd run typecheck` kiể
 Copy the root `.env.example` to a single `.env` in this monorepo. The HW1 API and HW2 agent load that file from their workspace directories, and HW1 Vite reads only `VITE_`-prefixed values from it. Keep private keys in server-only variables. Deployed frontend and backend services need their own environment settings in the deployment platform.
 
 HW2 MCP server: `npm.cmd run dev:2`. It works without an AI key for MCP scans and route audits. Set `GEMINI_API_KEY` in the root `.env` only when using the Gemini QA agent. Install Chromium with `npx playwright install chromium` before running route audits.
+
+## Completed capstone workspaces
+
+- `homework-1`: signed media social feed, Firebase bearer auth, Mongoose posts, Cloudinary direct uploads, and Pusher delta sync. Live cloud-service flows still need your free-tier credentials.
+- `homework-2`: three-tool MCP stdio server, WCAG 2.2 AA route audit, redacted secret scanner, and a 15-step Gemini agent with explicit patch approval. Static tools run without an AI key.
+- `homework-3`: Man Dan FC losing-streak and relegation dashboard. Its sample data is illustrative because no verified league feed is configured. Sentry is optional until a DSN is added.
+
+Run checks from this directory with `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run test`, `npm.cmd run test:e2e`, and `npm.cmd run build`. `test:e2e` runs both the HW1 and HW3 Playwright configurations.
