@@ -17,6 +17,19 @@ describe('Homework 1 API contracts', () => {
     expect(response.status).toBe(401);
   });
 
+  it('sends baseline anti-sniffing and API-only content policy headers', async () => {
+    const response = await request(app).get('/health');
+    expect(response.headers['x-content-type-options']).toBe('nosniff');
+    expect(response.headers['content-security-policy']).toContain("default-src 'none'");
+  });
+
+  it('allows configured browser origins and omits CORS approval for other origins', async () => {
+    const allowed = await request(app).get('/health').set('Origin', 'http://localhost:5173');
+    const blocked = await request(app).get('/health').set('Origin', 'https://untrusted.example');
+    expect(allowed.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+    expect(blocked.headers['access-control-allow-origin']).toBeUndefined();
+  });
+
   it('defines timestamps and the newest-first feed index', () => {
     expect(Post.schema.options.timestamps).toBe(true);
     expect(Post.schema.indexes().some(([keys]) => JSON.stringify(keys) === JSON.stringify({ createdAt: -1 }))).toBe(true);

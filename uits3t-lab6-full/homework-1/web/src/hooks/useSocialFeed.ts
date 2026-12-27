@@ -37,13 +37,28 @@ export function useSocialFeed() {
   const [feedNotice, setFeedNotice] = useState('Sample feed · API not connected');
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const flushing = useRef(false);
+  const progressFrame = useRef<number | null>(null);
+
+  const reportUploadProgress = useCallback((value: number) => {
+    if (progressFrame.current !== null) cancelAnimationFrame(progressFrame.current);
+    progressFrame.current = requestAnimationFrame(() => {
+      progressFrame.current = null;
+      startTransition(() => setUploadProgress(value));
+    });
+  }, [startTransition]);
+
+  const clearUploadProgress = useCallback(() => {
+    if (progressFrame.current !== null) cancelAnimationFrame(progressFrame.current);
+    progressFrame.current = null;
+    setUploadProgress(null);
+  }, []);
 
   const flushOfflineQueue = useCallback(async () => {
     if (!navigator.onLine || flushing.current) return;
     flushing.current = true;
     try {
       await processOfflineQueue(offlinePostQueue,
-        entry => publishPost(entry.caption, entry.file, entry.clientRequestId, setUploadProgress),
+        entry => publishPost(entry.caption, entry.file, entry.clientRequestId, reportUploadProgress),
         {
           isOnline: () => navigator.onLine,
           onSynced: (_entry, saved) => {
@@ -59,9 +74,9 @@ export function useSocialFeed() {
         });
     } finally {
       flushing.current = false;
-      setUploadProgress(null);
+      clearUploadProgress();
     }
-  }, []);
+  }, [clearUploadProgress, reportUploadProgress]);
 
   useEffect(() => {
     let active = true;
@@ -94,6 +109,7 @@ export function useSocialFeed() {
     window.addEventListener('online', onOnline);
     return () => {
       active = false;
+      if (progressFrame.current !== null) cancelAnimationFrame(progressFrame.current);
       window.removeEventListener('online', onOnline);
       if (pusher && onCreated) {
         pusher.channel('evidence-feed')?.unbind('post-created', onCreated);
@@ -115,7 +131,7 @@ export function useSocialFeed() {
         addOptimistic(optimistic);
         setUploadProgress(file ? 0 : null);
         try {
-          const saved = await publishPost(caption, file, clientRequestId, setUploadProgress);
+          const saved = await publishPost(caption, file, clientRequestId, reportUploadProgress);
           if (saved) {
             setPosts(current => mergeServerPost(current, saved));
             setFeedNotice('Post saved. New posts sync through Pusher.');
@@ -135,11 +151,11 @@ export function useSocialFeed() {
             reject(error);
           }
         } finally {
-          setUploadProgress(null);
+          clearUploadProgress();
         }
       });
     });
-  }, [addOptimistic, startTransition]);
+  }, [addOptimistic, clearUploadProgress, reportUploadProgress, startTransition]);
 
   return { posts: optimisticPosts, addPost, feedNotice, uploadProgress, isTransitionPending };
 }

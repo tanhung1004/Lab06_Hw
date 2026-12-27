@@ -46,6 +46,7 @@ HW2 MCP server: `npm.cmd run dev:2`. It works without an AI key for MCP scans an
 - `bonus-homework-1`: optimistic post creation, MongoDB idempotency, and IndexedDB retry queue.
 - `bonus-homework-2`: PostgreSQL Prisma identity/RBAC and immutable audit migration, MongoDB change-stream/Pusher bridge, and optional Redis media-sign rate limit.
 - `bonus-homework-3`: stateless Origin-checked Streamable HTTP MCP reviewer and least-privilege read-only PR review workflow.
+- `bonus-homework-4`: JPEG/PNG byte verification, hardened API headers, batched upload progress, and accessible touch targets.
 
 For A2, set `DATABASE_URL` before `npm.cmd run db:a2:generate` and `npm.cmd run db:a2:migrate`. MongoDB change streams require a replica-set connection and are enabled with `POSTS_CHANGE_STREAMS_ENABLED=true`. Redis rate limiting is enabled by setting `REDIS_URL`.
 

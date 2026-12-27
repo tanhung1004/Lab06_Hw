@@ -1,8 +1,9 @@
 import { v2 as cloudinary } from 'cloudinary';
-import { Router } from 'express';
+import express, { Router } from 'express';
 import { cloudinaryConfigured, env } from '../config.js';
 import { verifyFirebaseToken } from '../middleware/auth.js';
 import { mediaSignRateLimit } from '../middleware/mediaRateLimit.js';
+import { magicByteSniffer } from '../middleware/magicByteSniffer.js';
 import { z } from 'zod';
 
 export const mediaRouter = Router();
@@ -37,4 +38,16 @@ mediaRouter.post('/sign', verifyFirebaseToken, mediaSignRateLimit, (req, res) =>
     resourceType,
     ttl: SIGN_TTL_SECONDS
   });
+});
+
+mediaRouter.post('/upload-verified-image', verifyFirebaseToken, mediaSignRateLimit, (req, res, next) => {
+  express.raw({ type: () => true, limit: '25mb' })(req, res, error => error ? next(error) : next());
+}, magicByteSniffer, (req, res, next) => {
+  if (!cloudinaryConfigured) return res.status(503).json({ error: 'Cloudinary upload is not configured.' });
+  const mimeType = res.locals.verifiedImageMime as 'image/jpeg' | 'image/png';
+  const upload = cloudinary.uploader.upload_stream({ folder: SIGN_FOLDER, resource_type: 'image' }, (error, result) => {
+    if (error || !result?.secure_url) return next(new Error('Verified image upload failed.'));
+    return res.status(201).json({ mediaUrl: result.secure_url, mediaType: mimeType });
+  });
+  upload.end(req.body as Buffer);
 });

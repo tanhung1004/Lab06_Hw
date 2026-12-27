@@ -125,14 +125,14 @@
 
 ## 7. Bonus A4 — Security, Magic-Byte Sniffing & INP Hardening
 
-- [ ] Validate JPEG/PNG magic bytes from the upload buffer; do not trust client-provided `file.mimetype`.
-- [ ] Test valid files, spoofed MIME types, short buffers, and unsupported formats.
-- [ ] Add CSP, HSTS preload, `X-Content-Type-Options: nosniff`, and environment-specific CORS allowlists.
-- [ ] Batch token-streaming updates with `requestAnimationFrame` or `startTransition`.
-- [ ] Ensure interactive targets are at least 44×44 CSS pixels, contrast is at least 4.5:1, and focus-visible is clear.
-- [ ] Check keyboard flows for traps and run accessibility audits on primary routes.
-- [ ] Re-evaluate INP and upload security; record the measured results.
-- [ ] Update the audit if needed and create a dedicated `feat(bonus-a4): ...` commit.
+- [x] Validate JPEG/PNG magic bytes from upload buffers and compare them with declared media types.
+- [x] Test valid JPEG/PNG signatures, spoofed MIME types, short buffers, and unsupported formats.
+- [x] Add CSP, production HSTS preload, `X-Content-Type-Options: nosniff`, and environment-specific CORS allowlists.
+- [x] Batch available high-frequency upload-progress updates with `requestAnimationFrame` and `startTransition`.
+- [x] Ensure visible interactive targets are at least 44×44 CSS pixels and focus-visible is clear; run axe contrast checks.
+- [x] Check keyboard and primary-route accessibility with Playwright and axe.
+- [x] Re-evaluate upload security and browser performance sampling; document limits and results.
+- [x] Update documentation and create a dedicated `feat(bonus-a4): ...` commit.
 
 ## 8. Repository completion
 

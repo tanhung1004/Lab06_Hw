@@ -61,6 +61,23 @@ function uploadFile(file: File, signed: z.infer<typeof SignedUploadSchema>, onPr
   });
 }
 
+function uploadVerifiedImage(file: File, token: string, onProgress: (value: number) => void) {
+  return new Promise<string>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${apiBase}/api/v2/media/upload-verified-image`);
+    xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+    xhr.setRequestHeader('Content-Type', file.type);
+    xhr.upload.onprogress = event => { if (event.lengthComputable) onProgress(Math.round(event.loaded / event.total * 100)); };
+    xhr.onerror = () => reject(new Error('Kết nối upload bị gián đoạn.'));
+    xhr.onload = () => {
+      if (xhr.status < 200 || xhr.status >= 300) return reject(new Error('API từ chối định dạng ảnh hoặc upload thất bại.'));
+      try { resolve(z.object({ mediaUrl: z.string().url() }).parse(JSON.parse(xhr.responseText)).mediaUrl); }
+      catch { reject(new Error('Phản hồi upload không hợp lệ.')); }
+    };
+    xhr.send(file);
+  });
+}
+
 export async function publishPost(caption: string, file: File | undefined, clientRequestId: string, onProgress: (value: number) => void): Promise<Post | null> {
   if (!apiBase) {
     if (file) throw new Error('Tải media cần cấu hình API và Firebase trước.');
@@ -76,12 +93,16 @@ export async function publishPost(caption: string, file: File | undefined, clien
   let mediaType: 'image' | 'video' | undefined;
   if (file) {
     mediaType = file.type.startsWith('video/') ? 'video' : 'image';
+    if (mediaType === 'image') {
+      mediaUrl = await uploadVerifiedImage(file, token, onProgress);
+    } else {
     const signResponse = await authorizedFetch('/api/v2/media/sign', token, {
       method: 'POST', body: JSON.stringify({ resourceType: mediaType, fileName: file.name })
     });
     if (!signResponse.ok) throw new Error('Không lấy được quyền upload. Kiểm tra API và Firebase token.');
     const signed = SignedUploadSchema.parse(await signResponse.json());
     mediaUrl = await uploadFile(file, signed, onProgress);
+    }
   }
 
   const response = await authorizedFetch('/api/v2/posts', token, {
