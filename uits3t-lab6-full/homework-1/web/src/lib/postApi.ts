@@ -8,6 +8,7 @@ const SignedUploadSchema = z.object({
 });
 const ApiPostSchema = z.object({
   _id: z.string(),
+  clientRequestId: z.string().uuid().optional(),
   username: z.string(), caption: z.string(), createdAt: z.union([z.string(), z.date()]),
   mediaUrl: z.string().optional(), likes: z.number().default(0), comments: z.number().default(0)
 });
@@ -16,7 +17,7 @@ const apiBase = import.meta.env.VITE_HW1_API_URL?.replace(/\/$/, '');
 function fromApiPost(value: unknown): Post {
   const post = ApiPostSchema.parse(value);
   return PostSchema.parse({
-    _id: String(post._id), username: post.username, handle: '@community',
+    _id: String(post._id), ...(post.clientRequestId ? { clientRequestId: post.clientRequestId } : {}), username: post.username, handle: '@community',
     initials: post.username.slice(0, 2).toUpperCase(), tone: 'sage',
     createdAt: new Date(post.createdAt).toISOString(), caption: post.caption,
     category: 'CỘNG ĐỒNG', likes: post.likes, comments: post.comments, mediaUrl: post.mediaUrl
@@ -60,7 +61,7 @@ function uploadFile(file: File, signed: z.infer<typeof SignedUploadSchema>, onPr
   });
 }
 
-export async function publishPost(caption: string, file: File | undefined, onProgress: (value: number) => void): Promise<Post | null> {
+export async function publishPost(caption: string, file: File | undefined, clientRequestId: string, onProgress: (value: number) => void): Promise<Post | null> {
   if (!apiBase) {
     if (file) throw new Error('Tải media cần cấu hình API và Firebase trước.');
     return null;
@@ -84,7 +85,7 @@ export async function publishPost(caption: string, file: File | undefined, onPro
   }
 
   const response = await authorizedFetch('/api/v2/posts', token, {
-    method: 'POST', body: JSON.stringify({ caption, ...(mediaUrl ? { mediaUrl, mediaType } : {}) })
+    method: 'POST', body: JSON.stringify({ clientRequestId, caption, ...(mediaUrl ? { mediaUrl, mediaType } : {}) })
   });
   if (!response.ok) throw new Error('Không thể lưu bài đăng. Kiểm tra API và kết nối MongoDB.');
   const result: unknown = await response.json();

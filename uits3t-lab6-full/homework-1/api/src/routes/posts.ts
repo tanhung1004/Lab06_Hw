@@ -2,11 +2,13 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { Post } from '../models/Post.js';
 import { publishPost } from '../lib/pusher.js';
+import { persistIdempotently } from '../lib/idempotency.js';
 import { verifyFirebaseToken } from '../middleware/auth.js';
 
 export const postsRouter = Router();
 
 export const createPostSchema = z.object({
+  clientRequestId: z.string().uuid(),
   caption: z.string().trim().min(1).max(600),
   mediaUrl: z.string().url().max(2048).optional(),
   mediaType: z.enum(['image', 'video']).optional()
@@ -24,12 +26,12 @@ postsRouter.post('/', verifyFirebaseToken, async (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: 'Post input is invalid.', issues: parsed.error.issues });
   if (!req.user) return res.status(401).json({ error: 'Authentication is required.' });
 
-  const created = await Post.create({
-    ...parsed.data,
-    userId: req.user.uid,
-    username: req.user.name
+  const { record: created, duplicate } = await persistIdempotently(parsed.data.clientRequestId, {
+    findByRequestId: async clientRequestId => await Post.findOne({ clientRequestId, userId: req.user!.uid }),
+    insert: async () => await Post.create({ ...parsed.data, userId: req.user!.uid, username: req.user!.name })
   });
   const post = created.toObject();
+  if (duplicate) return res.status(200).json({ post, duplicate: true });
   try {
     await publishPost(post);
   } catch {

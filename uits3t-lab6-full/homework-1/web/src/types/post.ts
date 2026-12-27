@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 export const PostSchema = z.object({
   _id: z.string(),
+  clientRequestId: z.string().uuid().optional(),
+  syncState: z.enum(['pending', 'retry-exhausted', 'draft']).optional(),
   username: z.string(),
   handle: z.string(),
   initials: z.string(),

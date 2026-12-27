@@ -1,76 +1,147 @@
-import { useCallback, useEffect, useState } from 'react';
+﻿import { useCallback, useEffect, useOptimistic, useRef, useState, useTransition } from 'react';
 import Pusher from 'pusher-js';
 import { PostSchema, type Post } from '../types/post';
 import { loadPosts, publishPost } from '../lib/postApi';
+import { offlinePostQueue, processOfflineQueue, type QueuedPostRequest } from '../lib/offlineQueue';
 
 const demoPosts: Post[] = [
-  { _id: 'demo-01', username: 'Minh Anh', handle: '@minhanh', initials: 'MA', tone: 'peach', createdAt: '2026-12-27T08:30:00.000Z', caption: 'Một câu chuyện rõ ràng bắt đầu từ những thông tin được kiểm chứng. Cùng lưu lại nguồn, thời gian và bối cảnh trước khi chia sẻ.', category: 'GÓC NHÌN', likes: 248, comments: 32 },
-  { _id: 'demo-02', username: 'The Open Journal', handle: '@openjournal', initials: 'OJ', tone: 'sage', createdAt: '2026-12-26T14:15:00.000Z', caption: 'Tổng hợp các bước ghi nhận tư liệu: lưu bản gốc, ghi chú nguồn và tách bạch sự kiện với nhận định cá nhân.', category: 'TÀI LIỆU', likes: 186, comments: 18 }
+  { _id: 'demo-01', username: 'Community Journal', handle: '@community', initials: 'CJ', tone: 'peach', createdAt: '2026-12-27T08:30:00.000Z', caption: 'Illustrative post: keep a source and context with every community update.', category: 'SAMPLE', likes: 0, comments: 0 },
+  { _id: 'demo-02', username: 'Evidence Notes', handle: '@notes', initials: 'EN', tone: 'sage', createdAt: '2026-12-26T14:15:00.000Z', caption: 'Sample content only. No verified evidence is being presented in this starter feed.', category: 'SAMPLE', likes: 0, comments: 0 }
 ];
+
+const pendingPost = (entry: QueuedPostRequest, retryExhausted = false): Post => ({
+  _id: `pending-${entry.clientRequestId}`,
+  clientRequestId: entry.clientRequestId,
+  username: 'You', handle: '@you', initials: 'Y', tone: 'mint', createdAt: entry.queuedAt,
+  caption: entry.caption, category: retryExhausted ? 'SYNC PAUSED' : 'PENDING SYNC',
+  likes: 0, comments: 0, syncState: retryExhausted ? 'retry-exhausted' : 'pending'
+});
+
+export function mergeServerPost(current: readonly Post[], incoming: Post): Post[] {
+  const next = current.filter(post => post._id !== incoming._id && !(incoming.clientRequestId && post.clientRequestId === incoming.clientRequestId));
+  return [incoming, ...next];
+}
+
+function addOptimisticPost(current: readonly Post[], incoming: Post): Post[] {
+  return [incoming, ...current.filter(post => post._id !== incoming._id && !(incoming.clientRequestId && post.clientRequestId === incoming.clientRequestId))];
+}
+
+function isNetworkFailure(error: unknown): boolean {
+  return !navigator.onLine || error instanceof TypeError || (error instanceof Error && /upload.*connection|connection.*upload/i.test(error.message));
+}
 
 export function useSocialFeed() {
   const [posts, setPosts] = useState(demoPosts);
-  const [feedNotice, setFeedNotice] = useState('Dữ liệu minh họa · API chưa kết nối');
+  const [optimisticPosts, addOptimistic] = useOptimistic(posts, addOptimisticPost);
+  const [isTransitionPending, startTransition] = useTransition();
+  const [feedNotice, setFeedNotice] = useState('Sample feed · API not connected');
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const flushing = useRef(false);
 
-  useEffect(() => {
-    let active = true;
-    void loadPosts().then(remote => {
-      if (!active || !remote) return;
-      setPosts(remote);
-      setFeedNotice('Đang xem bài đăng từ API');
-    }).catch(() => {
-      if (active) setFeedNotice('API chưa phản hồi · đang hiển thị dữ liệu minh họa');
-    });
-
-    const key = import.meta.env.VITE_HW1_PUSHER_KEY;
-    const cluster = import.meta.env.VITE_HW1_PUSHER_CLUSTER;
-    if (!key || !cluster) return () => { active = false; };
-
-    const pusher = new Pusher(key, { cluster });
-    const channel = pusher.subscribe('evidence-feed');
-    const onCreated = (payload: unknown) => {
-      const parsed = PostSchema.safeParse(normalizePusherPost(payload));
-      if (!parsed.success) return;
-      setPosts(current => current.some(post => post._id === parsed.data._id) ? current : [parsed.data, ...current]);
-    };
-    channel.bind('post-created', onCreated);
-    return () => {
-      active = false;
-      channel.unbind('post-created', onCreated);
-      pusher.unsubscribe('evidence-feed');
-      pusher.disconnect();
-    };
-  }, []);
-
-  const addPost = useCallback(async (caption: string, file: File | undefined) => {
-    const optimistic: Post = {
-      _id: crypto.randomUUID(), username: 'Bạn', handle: '@you', initials: 'B', tone: 'mint',
-      createdAt: new Date().toISOString(), caption, category: 'ĐANG ĐĂNG', likes: 0, comments: 0
-    };
-    setPosts(current => [optimistic, ...current]);
-    setUploadProgress(file ? 0 : null);
+  const flushOfflineQueue = useCallback(async () => {
+    if (!navigator.onLine || flushing.current) return;
+    flushing.current = true;
     try {
-      const saved = await publishPost(caption, file, setUploadProgress);
-      if (saved) {
-        setPosts(current => {
-          const withoutOptimistic = current.filter(post => post._id !== optimistic._id);
-          return withoutOptimistic.some(post => post._id === saved._id) ? withoutOptimistic : [saved, ...withoutOptimistic];
+      await processOfflineQueue(offlinePostQueue,
+        entry => publishPost(entry.caption, entry.file, entry.clientRequestId, setUploadProgress),
+        {
+          isOnline: () => navigator.onLine,
+          onSynced: (_entry, saved) => {
+            setPosts(current => mergeServerPost(current, saved));
+            setFeedNotice('Pending posts synced.');
+          },
+          onFailure: (entry, retryExhausted) => {
+            setPosts(current => current.map(post => post.clientRequestId === entry.clientRequestId
+              ? { ...post, syncState: retryExhausted ? 'retry-exhausted' : 'pending', category: retryExhausted ? 'SYNC PAUSED' : 'PENDING SYNC' }
+              : post));
+            setFeedNotice(retryExhausted ? 'A post reached the retry limit and is paused.' : 'A post is waiting for another sync attempt.');
+          }
         });
-        setFeedNotice('Bài đăng đã lưu · Pusher sẽ đồng bộ các thay đổi mới');
-        return;
-      }
-      setPosts(current => current.map(post => post._id === optimistic._id ? { ...post, category: 'BẢN NHÁP CỤC BỘ' } : post));
-      setFeedNotice('Bản nháp cục bộ · cấu hình API/Firebase để đăng thật');
-    } catch (error) {
-      setPosts(current => current.filter(post => post._id !== optimistic._id));
-      throw error;
     } finally {
+      flushing.current = false;
       setUploadProgress(null);
     }
   }, []);
 
-  return { posts, addPost, feedNotice, uploadProgress };
+  useEffect(() => {
+    let active = true;
+    void Promise.all([loadPosts(), offlinePostQueue.list().catch(() => [])]).then(([remote, queued]) => {
+      if (!active) return;
+      if (remote) setPosts(current => remote.reduce((merged, post) => mergeServerPost(merged, post), current));
+      if (queued.length) {
+        setPosts(current => queued.reduce((merged, entry) => addOptimisticPost(merged, pendingPost(entry, entry.attempts >= 5)), current));
+        setFeedNotice(`${queued.length} post${queued.length === 1 ? '' : 's'} pending sync`);
+        if (navigator.onLine) void flushOfflineQueue();
+      }
+    }).catch(() => {
+      if (active) setFeedNotice('Feed service unavailable · showing sample content');
+    });
+
+    const key = import.meta.env.VITE_HW1_PUSHER_KEY;
+    const cluster = import.meta.env.VITE_HW1_PUSHER_CLUSTER;
+    let pusher: Pusher | undefined;
+    let onCreated: ((payload: unknown) => void) | undefined;
+    if (key && cluster) {
+      pusher = new Pusher(key, { cluster });
+      const channel = pusher.subscribe('evidence-feed');
+      onCreated = (payload: unknown) => {
+        const parsed = PostSchema.safeParse(normalizePusherPost(payload));
+        if (parsed.success) setPosts(current => mergeServerPost(current, parsed.data));
+      };
+      channel.bind('post-created', onCreated);
+    }
+    const onOnline = () => { void flushOfflineQueue(); };
+    window.addEventListener('online', onOnline);
+    return () => {
+      active = false;
+      window.removeEventListener('online', onOnline);
+      if (pusher && onCreated) {
+        pusher.channel('evidence-feed')?.unbind('post-created', onCreated);
+        pusher.unsubscribe('evidence-feed');
+        pusher.disconnect();
+      }
+    };
+  }, [flushOfflineQueue]);
+
+  const addPost = useCallback(async (caption: string, file: File | undefined) => {
+    const clientRequestId = crypto.randomUUID();
+    const queuedAt = new Date().toISOString();
+    const optimistic: Post = {
+      _id: `optimistic-${clientRequestId}`, clientRequestId, username: 'You', handle: '@you', initials: 'Y', tone: 'mint',
+      createdAt: queuedAt, caption, category: 'POSTING', likes: 0, comments: 0, syncState: 'pending'
+    };
+    await new Promise<void>((resolve, reject) => {
+      startTransition(async () => {
+        addOptimistic(optimistic);
+        setUploadProgress(file ? 0 : null);
+        try {
+          const saved = await publishPost(caption, file, clientRequestId, setUploadProgress);
+          if (saved) {
+            setPosts(current => mergeServerPost(current, saved));
+            setFeedNotice('Post saved. New posts sync through Pusher.');
+          } else {
+            setPosts(current => addOptimisticPost(current, { ...optimistic, category: 'LOCAL DRAFT', syncState: 'draft' }));
+            setFeedNotice('Saved as a local draft · connect the API and Firebase to publish.');
+          }
+          resolve();
+        } catch (error) {
+          if (isNetworkFailure(error)) {
+            const entry: QueuedPostRequest = { clientRequestId, caption, queuedAt, attempts: 0, ...(file ? { file } : {}) };
+            await offlinePostQueue.enqueue(entry);
+            setPosts(current => addOptimisticPost(current, pendingPost(entry)));
+            setFeedNotice('Post saved locally · pending sync when the connection returns.');
+            resolve();
+          } else {
+            reject(error);
+          }
+        } finally {
+          setUploadProgress(null);
+        }
+      });
+    });
+  }, [addOptimistic, startTransition]);
+
+  return { posts: optimisticPosts, addPost, feedNotice, uploadProgress, isTransitionPending };
 }
 
 function normalizePusherPost(value: unknown): unknown {
@@ -78,8 +149,10 @@ function normalizePusherPost(value: unknown): unknown {
   const post = value as Record<string, unknown>;
   const username = typeof post.username === 'string' ? post.username : 'Community member';
   return {
-    _id: String(post._id ?? ''), username, handle: '@community', initials: username.slice(0, 2).toUpperCase(), tone: 'sage',
+    _id: String(post._id ?? ''),
+    ...(typeof post.clientRequestId === 'string' ? { clientRequestId: post.clientRequestId } : {}),
+    username, handle: '@community', initials: username.slice(0, 2).toUpperCase(), tone: 'sage',
     createdAt: post.createdAt instanceof Date ? post.createdAt.toISOString() : String(post.createdAt ?? new Date().toISOString()),
-    caption: post.caption, category: 'CỘNG ĐỒNG', likes: post.likes ?? 0, comments: post.comments ?? 0, mediaUrl: post.mediaUrl
+    caption: post.caption, category: 'COMMUNITY', likes: post.likes ?? 0, comments: post.comments ?? 0, mediaUrl: post.mediaUrl
   };
 }

@@ -91,14 +91,14 @@
 
 ## 4. Bonus A1 — Optimistic UI, Idempotency & Offline Queue
 
-- [ ] Generate a `clientRequestId` with `crypto.randomUUID()` for every post creation operation.
-- [ ] Use React 19 `useOptimistic`; match requests and Pusher events by ID to remove duplicates.
-- [ ] Add a unique Mongoose index for `clientRequestId` and safely handle duplicate races.
-- [ ] Return HTTP 200 with the previously stored result when a duplicate request is received.
-- [ ] Store network-failed requests in IndexedDB and show a “Pending Sync” state.
-- [ ] Flush the queue on the `window` `online` event, limit retries, and remove successful items.
-- [ ] Test double submit, out-of-order request/event delivery, offline/online transitions, and retry failures.
-- [ ] Update the audit if needed and create a dedicated `feat(bonus-a1): ...` commit.
+- [x] Generate a `clientRequestId` with `crypto.randomUUID()` for every post creation operation.
+- [x] Use React 19 `useOptimistic`; match requests and Pusher events by ID to remove duplicates.
+- [x] Add a unique Mongoose index for `clientRequestId` and safely handle duplicate races.
+- [x] Return HTTP 200 with the previously stored result when a duplicate request is received.
+- [x] Store network-failed requests in IndexedDB and show a `PENDING SYNC` state.
+- [x] Flush the queue on the `window` `online` event, limit retries, and remove successful items.
+- [x] Test duplicate requests, out-of-order event delivery, offline/online transitions, and retry failures.
+- [x] Update the Bonus A1 README and create a dedicated `feat(bonus-a1): ...` commit.
 
 ## 5. Bonus A2 — Dual-Database Polyglot Bridge
 

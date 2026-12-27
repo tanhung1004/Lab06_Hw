@@ -14,13 +14,13 @@ test('shows the feed, exposes story selection, and creates a local draft', async
   const storyButton = page.getByRole('button', { name: 'MA, xem Minh Anh' });
   await storyButton.click();
   await expect(storyButton).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('status')).toContainText('Dữ liệu minh họa');
+  await expect(page.locator('.demo-badge')).toContainText('Sample feed');
 
   await page.getByRole('textbox', { name: 'Nội dung bài đăng' }).fill('Bản nháp kiểm tra luồng HW1');
   await page.getByRole('button', { name: 'Đăng bài' }).click();
   const draftCard = page.getByRole('article').filter({ hasText: 'Bản nháp kiểm tra luồng HW1' });
   await expect(draftCard).toBeVisible();
-  await expect(draftCard.locator('.post-category')).toHaveText('BẢN NHÁP CỤC BỘ');
+  await expect(draftCard.locator('.post-category')).toHaveText('LOCAL DRAFT');
   expect(consoleIssues).toEqual([]);
 });
 
