@@ -1,0 +1,142 @@
+# Task Decomposition — UIT S3T Lab 6
+
+> Track progress here. Check an item only after its implementation is complete and its acceptance criteria have been verified. Keep one dedicated commit for each main homework and each bonus homework.
+
+## Workflow and Git conventions
+
+- Work in this order: foundation → HW1 → HW2 → HW3 → Bonus A1 → A2 → A3 → A4.
+- HW4, HW5, and HW6 are code contracts for HW1, HW2, and HW3. Keep their folders for slide-by-slide reference; put runtime implementations in the corresponding main homework.
+- Before each homework, review its tasks and acceptance criteria. After completion, run relevant checks, update this file and `AI_FAILURE_AUDIT.md` if a verified AI failure occurred, then create a dedicated commit.
+- Suggested commits: `chore: add task decomposition and starter scaffold`, `feat(hw1): ...`, `feat(hw2): ...`, `feat(hw3): ...`, and `feat(bonus-a1): ...` through `feat(bonus-a4): ...`.
+- Never commit secrets, a real `.env` file, legacy Heroku URLs, GridFS legacy libraries, or changes from the MCP mutating tool without explicit approval.
+
+## 0. Repository foundation and working agreements
+
+- [x] Create the `uits3t-lab6-full` monorepo and workspaces for HW1 web/API, HW2 MCP, and HW3 web.
+- [x] Add the overview README, `.gitignore`, `.env.example`, `AGENTS.md`, and an `AI_FAILURE_AUDIT.md` template.
+- [x] Create skeleton folders for HW1–HW6 and Bonus A1–A4.
+- [x] Build starter interfaces for HW1 and HW3 and label their content as illustrative data.
+- [ ] Verify dependency installation, build, and typecheck for both web workspaces.
+- [ ] Review package scripts, lockfile, and CI configuration so every declared command can run.
+- [ ] Create the foundation commit containing the repository scaffold and task decomposition.
+- [ ] Push the foundation commit to the configured Git remote.
+
+## 1. Homework 1 — Media Social Platform
+
+### Frontend — `homework-1/web`
+
+- [ ] Standardize React 19 `createRoot`, TypeScript strict mode, and linting; produce no console warnings.
+- [ ] Complete the Stories carousel with semantic controls, keyboard support, and ARIA states.
+- [ ] Add Zod schemas for all user inputs and post data received from the API.
+- [ ] Build a native `FormData` upload form with validation, upload progress, and error handling.
+- [ ] Add optimistic post insertion and rollback when a request fails.
+- [ ] Build feed cards with `<article key={post._id}>`, `<time>`, lazy-loaded images, alt text, and accessible button states.
+- [ ] Integrate Firebase modular SDK v10+ and Bearer tokens for mutation requests.
+- [ ] Integrate Pusher delta sync; deduplicate events and clean up subscriptions on unmount.
+- [ ] Make primary flows responsive and WCAG 2.2 AA accessible.
+
+### Backend — `homework-1/api`
+
+- [ ] Set up an Express 5 app with async error handling, configuration validation, and a health endpoint.
+- [ ] Connect Mongoose 8; create a Post schema with `timestamps: true` and index `{ createdAt: -1 }`.
+- [ ] Add Firebase Bearer middleware; every unauthenticated mutation returns HTTP 401.
+- [ ] Create `POST /api/v2/media/sign` and a provider adapter for R2/S3 or Cloudinary.
+- [ ] Keep signed upload URLs short-lived; the Cloudinary contract uses folder `evidence-feed` and TTL 3600 seconds.
+- [ ] Create post routes, response schemas, and basic input limits.
+- [ ] Configure direct client-to-bucket upload instead of proxying file bytes through the server when supported by the provider.
+- [ ] Publish Pusher delta events after a post is successfully stored.
+
+### Verification and delivery
+
+- [ ] Add unit/API tests for authentication, validation, post creation, and the signer contract.
+- [ ] Add E2E coverage for post creation, upload state, feed rendering, and basic accessibility/keyboard use.
+- [ ] Update the HW4 contract/README if the implementation needs an adapter explanation.
+- [ ] Run relevant checks, update the audit if needed, and create a dedicated `feat(hw1): ...` commit.
+
+## 2. Homework 2 — Custom Web-Dev MCP Server & QA Agent
+
+- [ ] Select and pin a compatible MCP SDK version; define typed Zod input schemas.
+- [ ] Set up the MCP server entry point and transport; write stdio diagnostics to stderr only.
+- [ ] Implement `scan_env_secrets`: read-only scanning of source/config/`.env` files for suspected exposed secrets and missing `.env` ignores.
+- [ ] Implement `audit_wcag_route`: open a route with Playwright, capture its accessibility tree, and return both `content` and `structuredContent`.
+- [ ] Set `readOnlyHint: true` for both read-only tools.
+- [ ] Implement `propose_a11y_patch`: produce a unified diff and never apply it without approval.
+- [ ] Configure `toolApproval: { propose_a11y_patch: 'user-approval' }` and verify execution is blocked without approval.
+- [ ] Configure the ToolLoopAgent with `stopWhen: isStepCount(15)`.
+- [ ] Add AGENTS governance instructions covering scope, tool permissions, and patch review.
+- [ ] Add unit/integration tests for schemas, permissions, approval gates, output, and loop limits.
+- [ ] Sync the HW5 contract, update the audit if needed, and create a dedicated `feat(hw2): ...` commit.
+
+## 3. Homework 3 — Man Dan FC Tracker, CI/CD & Observability
+
+### Application and data
+
+- [ ] Confirm the source for match/league data; label demo data clearly until a verified source is available.
+- [ ] Complete the consecutive-loss streak counter, including draw/win transitions and missing data.
+- [ ] Calculate second-from-bottom position, safety gap, and table deltas from a defined data model.
+- [ ] Complete post-match fan stories, loading/empty/error states, and semantic accessibility.
+- [ ] Add real-time sync if the data source supports it; do not present demo numbers as verified facts.
+
+### Observability, quality gates, and delivery
+
+- [ ] Install `@sentry/react`, initialize its DSN from environment config, and set `browserTracingIntegration()` and propagation targets.
+- [ ] Record Core Web Vitals LCP, INP, and CLS with `Sentry.setMeasurement`.
+- [ ] Write unit regression tests for streak edge cases and ranking calculations.
+- [ ] Write headless Playwright E2E tests for the dashboard and its main states.
+- [ ] Complete `.github/workflows/ci.yml`: Node 20, npm ci, typecheck, lint, Vitest, browser installation, and Playwright.
+- [ ] Run a Lighthouse accessibility audit and reach a score of at least 95; fix issues before marking complete.
+- [ ] Complete the run/deploy README, `.env.example`, and Sentry instructions.
+- [ ] Update the HW6 contract, audit if needed, and create a dedicated `feat(hw3): ...` commit.
+
+## 4. Bonus A1 — Optimistic UI, Idempotency & Offline Queue
+
+- [ ] Generate a `clientRequestId` with `crypto.randomUUID()` for every post creation operation.
+- [ ] Use React 19 `useOptimistic`; match requests and Pusher events by ID to remove duplicates.
+- [ ] Add a unique Mongoose index for `clientRequestId` and safely handle duplicate races.
+- [ ] Return HTTP 200 with the previously stored result when a duplicate request is received.
+- [ ] Store network-failed requests in IndexedDB and show a “Pending Sync” state.
+- [ ] Flush the queue on the `window` `online` event, limit retries, and remove successful items.
+- [ ] Test double submit, out-of-order request/event delivery, offline/online transitions, and retry failures.
+- [ ] Update the audit if needed and create a dedicated `feat(bonus-a1): ...` commit.
+
+## 5. Bonus A2 — Dual-Database Polyglot Bridge
+
+- [ ] Define data ownership and ID mapping between PostgreSQL and MongoDB.
+- [ ] Create a PostgreSQL Prisma schema for `users`, `roles`, and `user_roles` with foreign keys and indexes.
+- [ ] Create an append-only `audit_logs` table and composite index `(target_id, action_timestamp)`.
+- [ ] Keep MongoDB 8 for Posts/Reels/Streak feed and add required indexes/deduplication.
+- [ ] Create a Change Stream listener using `fullDocument` and publish changes to Pusher.
+- [ ] Handle resume tokens, reconnects, duplicate events, and graceful shutdown.
+- [ ] If Redis is enabled, use atomic `INCR`/`EXPIRE` to rate-limit `/api/v2/media/sign`.
+- [ ] Add integration tests for audit immutability, feed propagation, and rate limiting when enabled.
+- [ ] Document migration/runbook steps, update the audit if needed, and create a dedicated `feat(bonus-a2): ...` commit.
+
+## 6. Bonus A3 — Streamable HTTP MCP PR Reviewer
+
+- [ ] Add a stateless `POST /mcp` transport and validate `Origin`; return 403 for disallowed origins.
+- [ ] Validate `MCP-Protocol-Version` and parse MCP methods/payloads correctly.
+- [ ] Create a preview-container workflow with minimal permissions.
+- [ ] Run a Playwright accessibility snapshot and collect LCP/INP from the preview.
+- [ ] Integrate `@google/genai` with snake_case tool names and secrets from GitHub Actions.
+- [ ] Post a Markdown review table to the PR with least-privilege permissions; the bot must not merge or write source.
+- [ ] Isolate secrets from fork pull requests and test the protection conditions.
+- [ ] Update the audit if needed and create a dedicated `feat(bonus-a3): ...` commit.
+
+## 7. Bonus A4 — Security, Magic-Byte Sniffing & INP Hardening
+
+- [ ] Validate JPEG/PNG magic bytes from the upload buffer; do not trust client-provided `file.mimetype`.
+- [ ] Test valid files, spoofed MIME types, short buffers, and unsupported formats.
+- [ ] Add CSP, HSTS preload, `X-Content-Type-Options: nosniff`, and environment-specific CORS allowlists.
+- [ ] Batch token-streaming updates with `requestAnimationFrame` or `startTransition`.
+- [ ] Ensure interactive targets are at least 44×44 CSS pixels, contrast is at least 4.5:1, and focus-visible is clear.
+- [ ] Check keyboard flows for traps and run accessibility audits on primary routes.
+- [ ] Re-evaluate INP and upload security; record the measured results.
+- [ ] Update the audit if needed and create a dedicated `feat(bonus-a4): ...` commit.
+
+## 8. Repository completion
+
+- [ ] Run all lint, typecheck, unit, integration, E2E, and production build checks.
+- [ ] Check secret scanning, legacy URLs, dependency tree, and final Git diff.
+- [ ] Update the overview README with per-homework commands, architecture, and data limitations.
+- [ ] Verify that every recorded AI failure in `AI_FAILURE_AUDIT.md` has all four required fields.
+- [ ] Push all homework commits to the remote and record the handoff URL/branch.

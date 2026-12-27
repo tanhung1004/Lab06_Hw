@@ -1,0 +1,1 @@
+{"name":"@lab6/homework-2","private":true,"type":"module","scripts":{"dev":"tsx watch src/server.ts","typecheck":"tsc --noEmit"}}

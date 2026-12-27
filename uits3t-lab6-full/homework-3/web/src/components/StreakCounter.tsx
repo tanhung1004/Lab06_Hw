@@ -1,0 +1,1 @@
+export function StreakCounter(){return <section className="streak-card"><div><span className="label">CURRENT LOSING STREAK</span><div className="streak-number">04<span>matches</span></div><p>Chuỗi thua liên tiếp hiện tại</p></div><div className="streak-bars" aria-label="Bốn trận thua liên tiếp"><i/><i/><i/><i/><b/></div><span className="live-tag"><i/> TRACKING</span></section>}

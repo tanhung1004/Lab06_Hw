@@ -1,0 +1,17 @@
+name: Full-Stack CI Quality Pipeline
+on: [push, pull_request]
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint --if-present
+      - run: npm run test --if-present
+      - run: npx playwright install --with-deps
+      - run: npx playwright test

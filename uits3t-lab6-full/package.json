@@ -1,0 +1,26 @@
+{
+  "name": "uits3t-lab6-full",
+  "private": true,
+  "workspaces": [
+    "homework-1/web",
+    "homework-1/api",
+    "homework-2",
+    "homework-3/web"
+  ],
+  "scripts": {
+    "dev:1": "npm run dev --workspace @lab6/homework-1-web",
+    "dev:1:api": "npm run dev --workspace @lab6/homework-1-api",
+    "dev:2": "npm run dev --workspace @lab6/homework-2",
+    "dev:3": "npm run dev --workspace @lab6/homework-3-web",
+    "build": "npm run build --workspace @lab6/homework-1-web && npm run build --workspace @lab6/homework-3-web",
+    "typecheck": "npm run typecheck --workspace @lab6/homework-1-web && npm run typecheck --workspace @lab6/homework-3-web"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "^5.0.0",
+    "vite": "^7.0.0"
+  }
+}
