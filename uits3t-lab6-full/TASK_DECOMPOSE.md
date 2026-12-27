@@ -17,9 +17,9 @@
 - [x] Create skeleton folders for HW1–HW6 and Bonus A1–A4.
 - [x] Build starter interfaces for HW1 and HW3 and label their content as illustrative data.
 - [x] Verify dependency installation, build, and typecheck for both web workspaces.
-- [ ] Review package scripts, lockfile, and CI configuration so every declared command can run.
-- [ ] Create the foundation commit containing the repository scaffold and task decomposition.
-- [ ] Push the foundation commit to the configured Git remote.
+- [x] Review package scripts, lockfile, and CI configuration; database commands still require a configured PostgreSQL URL.
+- [x] Create the foundation commit containing the repository scaffold and task decomposition (`2ff2218`).
+- [x] Push the foundation commit to the configured Git remote.
 
 ## 1. Homework 1 — Media Social Platform
 
@@ -136,8 +136,8 @@
 
 ## 8. Repository completion
 
-- [ ] Run all lint, typecheck, unit, integration, E2E, and production build checks.
-- [ ] Check secret scanning, legacy URLs, dependency tree, and final Git diff.
-- [ ] Update the overview README with per-homework commands, architecture, and data limitations.
-- [ ] Verify that every recorded AI failure in `AI_FAILURE_AUDIT.md` has all four required fields.
-- [ ] Push all homework commits to the remote and record the handoff URL/branch.
+- [x] Run all lint, typecheck, unit, integration-contract, E2E, and production build checks.
+- [x] Check secret scanning, legacy URLs, dependency tree, and final Git diff; record six upstream transitive advisories in the overview README.
+- [x] Update the overview README with per-homework commands, architecture, and data limitations.
+- [x] Verify that every recorded AI failure in `AI_FAILURE_AUDIT.md` has all four required fields.
+- [x] Push homework commits to the remote and record handoff branch `main` at `https://github.com/tanhung1004/Lab06_Hw`.

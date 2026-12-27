@@ -22,7 +22,17 @@ npm.cmd install
 npm.cmd run dev:1
 ```
 
-Mở `http://localhost:5173`. Ở terminal khác, chạy `npm.cmd run dev:3` và mở `http://localhost:5174`. Trên PowerShell máy này, dùng `npm.cmd` vì script `npm.ps1` bị chặn bởi execution policy.
+Open `http://localhost:5173`. Use these root commands in separate terminals as needed:
+
+| Command | Workspace | Default address / purpose |
+| --- | --- | --- |
+| `npm.cmd run dev:1` | HW1 web | `http://127.0.0.1:5173` |
+| `npm.cmd run dev:1:api` | HW1 API | `http://localhost:4001` |
+| `npm.cmd run dev:2` | HW2 stdio MCP | MCP client transport |
+| `npm.cmd run dev:3` | HW3 dashboard | `http://localhost:5174` |
+| `npm.cmd run dev:a3` | Bonus A3 HTTP MCP | `http://127.0.0.1:4040/mcp` |
+
+On this PowerShell setup, use `npm.cmd` because `npm.ps1` is blocked by execution policy.
 
 Run `npm.cmd run dev:1:api` in another terminal for the HW1 API. Run `npm.cmd run dev:2` for the MCP server. Root scripts cover typecheck, lint, unit tests, Playwright E2E, and production builds.
 
@@ -49,5 +59,11 @@ HW2 MCP server: `npm.cmd run dev:2`. It works without an AI key for MCP scans an
 - `bonus-homework-4`: JPEG/PNG byte verification, hardened API headers, batched upload progress, and accessible touch targets.
 
 For A2, set `DATABASE_URL` before `npm.cmd run db:a2:generate` and `npm.cmd run db:a2:migrate`. MongoDB change streams require a replica-set connection and are enabled with `POSTS_CHANGE_STREAMS_ENABLED=true`. Redis rate limiting is enabled by setting `REDIS_URL`.
+
+Image uploads hardened by Bonus A4 are buffered by the API (25 MB limit), checked for JPEG/PNG magic bytes, and then streamed to Cloudinary. Video uploads keep the signed direct-to-Cloudinary flow. The Man Dan FC dashboard remains sample data until a verified feed is selected.
+
+## Dependency audit note
+
+The final `npm audit --omit=dev` check reports six transitive advisories in the MongoDB driver used by the required Mongoose 8 line and in packages pulled by Prisma 6. npm's suggested fixes require major upgrades. The assignment contracts currently require Mongoose 8 and the A2 Prisma schema uses Prisma 6, so those major upgrades were not applied silently. Review these advisories before production deployment: [MongoDB driver SRV validation](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c), [MongoDB driver timeout isolation](https://github.com/advisories/GHSA-77w5-j825-v4qm), [MongoDB OIDC environment handling](https://github.com/advisories/GHSA-c5cf-gf4q-92vj), [deepmerge-ts recursive merge](https://github.com/advisories/GHSA-ggr8-5vv4-36mx), and the [Effect fiber context issue](https://github.com/advisories/GHSA-38f7-945m-qr2g) and [template literal ReDoS](https://github.com/advisories/GHSA-7589-6fvf-x4pw).
 
 Run checks from this directory with `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd run test`, `npm.cmd run test:e2e`, and `npm.cmd run build`. `test:e2e` runs both the HW1 and HW3 Playwright configurations.
